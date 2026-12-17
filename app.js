@@ -8,7 +8,7 @@ import {ensureGrammarExamples,grammarEntries} from './js/grammar-model.js';
 import {bookStyles,mountBook,makeBookData,buildBookHTML,audioEntries,audioIsCurrent,resolveAudio,contentIssues} from './js/student-book.js?v=19-speech-on';
 import {normalizeNative,normalizeUnitNative} from './js/native-text.js';
 import {normaliseAudioBlob,playbackErrorMessage} from './js/audio-format.js';
-import {translateText,synthesizeSpeech} from './js/api.js?v=19-speech-on';
+import {translateText,synthesizeSpeech} from './js/api.js?v=20-ilrdf';
 import {TeacherRecorder} from './js/teacher-recorder.js';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>crypto.randomUUID(), topics=[['intro','自我介紹','初級'],['routine','日常作息','初級'],['hobby','興趣與偏好','初級'],['family','跟家人的互動','初級'],['visit','拜訪親人','中級'],['weather','談論天氣','中級'],['shop','在商店買東西','中級'],['directions','問路','中級']];

@@ -55,6 +55,17 @@ function serial(kind,work) {
   }); queues[kind]=run;return run;
 }
 
+// Keep saved lessons and audio snapshots in their original format.
+function serviceEthnicity(name) {
+  return name.endsWith('語') ? name : name + '語';
+}
+function serviceVoice(voice) {
+  const [group, variant, speaker] = voice.split('_');
+  if (group.endsWith('語')) return voice;
+  const dialect = speaker ? variant.replace('霧台','霧臺') : '';
+  return dialect + serviceEthnicity(group) + '_' + (speaker || variant);
+}
+
 const audioCache=new Map(),audioInFlight=new Map();
 export async function synthesizeSpeech({text,ethnicity,voice}) {
   if(!canSynthesizeEntry({enabled:CONFIG.TTS_ENABLED}))throw Error('語音合成暫停中，請使用「自己錄音」。');
@@ -64,8 +75,8 @@ export async function synthesizeSpeech({text,ethnicity,voice}) {
   if(audioCache.has(key))return audioCache.get(key);
   if(audioInFlight.has(key))return audioInFlight.get(key);
   const pending=serial('tts',async signal=>{
-    await gradioCall('tts','lambda',[ethnicity],signal);
-    const [file]=await gradioCall('tts','default_speaker_tts',[voice,text],signal);
+    await gradioCall('tts','lambda',[serviceEthnicity(ethnicity)],signal);
+    const [file]=await gradioCall('tts','default_speaker_tts',[serviceVoice(voice),text],signal);
     const url=file?.url || (file?.path?`${CONFIG.TTS_API_URL}gradio_api/file=${file.path}`:'');
     if(!/^https:\/\//.test(url))throw Error('沒有取得可播放的音檔。');
     audioCache.set(key,url);if(audioCache.size>100)audioCache.delete(audioCache.keys().next().value);
@@ -79,7 +90,7 @@ export async function translateText({text,ethnicity,language,direction}) {
   if(text.length>3000)throw Error('翻譯文字過長。');
   return serial('mt',async signal=>{
     const toNative=direction==='toNative';
-    await gradioCall('mt',toNative?'to_formosan_languages':'to_zh_languages',[ethnicity],signal);
+    await gradioCall('mt',toNative?'to_formosan_languages':'to_zh_languages',[serviceEthnicity(ethnicity)],signal);
     const data=toNative?[text,'zho_Hant',language]:[text,language,'zho_Hant'];
     const [result]=await gradioCall('mt',toNative?'translate_1':'translate',data,signal);
     if(typeof result!=='string'||!result.trim())throw Error('翻譯服務未回傳文字。');
